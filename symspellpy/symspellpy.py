@@ -402,7 +402,9 @@ class SymSpell(PickleMixin):
 
         def early_exit():
             if include_unknown and not suggestions:
-                suggestions.append(SuggestItem(phrase, max_edit_distance + 1, 0))
+                suggestions.append(
+                    SuggestItem(original_phrase, max_edit_distance + 1, 0)
+                )
             return suggestions
 
         # early exit - word is too big to possibly match any words
@@ -422,7 +424,7 @@ class SymSpell(PickleMixin):
 
         if ignore_token is not None and re.match(ignore_token, phrase) is not None:
             suggestion_count = 1
-            suggestions.append(SuggestItem(phrase, 0, suggestion_count))
+            suggestions.append(SuggestItem(original_phrase, 0, suggestion_count))
             # early exit - return exact match, unless caller wants all matches
             if verbosity != Verbosity.ALL:
                 return early_exit()

@@ -187,3 +187,22 @@ class TestSymSpellPyLookup:
             typo, Verbosity.TOP, 2, transfer_casing=True
         )
         assert correction == result[0].term
+
+    @pytest.mark.parametrize(
+        "symspell_default_entry, typo, kwargs",
+        [
+            ([("steam", 4)], "Xylop", {"include_unknown": True}),
+            ([("members", 4)], "MEMBERS1", {"ignore_token": re.compile(r"\w+\d")}),
+        ],
+        indirect=["symspell_default_entry"],
+    )
+    def test_transfer_casing_keeps_unchanged_phrase(
+        self,
+        symspell_default_entry: SymSpell,
+        typo: str,
+        kwargs: dict,
+    ):
+        result = symspell_default_entry.lookup(
+            typo, Verbosity.TOP, 2, transfer_casing=True, **kwargs
+        )
+        assert typo == result[0].term
