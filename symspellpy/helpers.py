@@ -20,8 +20,40 @@
 
 import re
 import sys
+import unicodedata
 import warnings
 from difflib import SequenceMatcher
+from functools import cache
+from itertools import chain
+
+
+@cache
+def _combining_marks() -> str:
+    """Returns a regex character set body of all combining marks (categories Mn,
+    Mc and Me), such as Arabic harakat or Devanagari vowel signs.
+
+    Python's ``\\w`` excludes them, so a word that carries one would be split
+    apart (unlike the original C# implementation, where ``\\w`` includes
+    ``\\p{Mn}``). Combining marks only exist above U+0300, in the BMP and SMP,
+    and among the variation selectors supplement.
+    """
+    ranges: list[list[int]] = []
+    for code_point in chain(range(0x300, 0x20000), range(0xE0100, 0xE01F0)):
+        if unicodedata.category(chr(code_point))[0] != "M":
+            continue
+        if ranges and ranges[-1][1] == code_point - 1:
+            ranges[-1][1] = code_point
+        else:
+            ranges.append([code_point, code_point])
+    return "".join(f"{chr(start)}-{chr(end)}" for start, end in ranges)
+
+
+@cache
+def word_pattern(pattern: str) -> re.Pattern[str]:
+    """Compiles a word regex in which ``{marks}`` stands for the combining marks
+    a word may carry.
+    """
+    return re.compile(pattern.format(marks=_combining_marks()))
 
 
 def _rename_args(kwargs_map: dict[str, str], version: str):
@@ -213,9 +245,14 @@ def parse_words(
         return phrase.lower().split()
     # \W non-words, use negated set to ignore non-words and "_" (underscore).
     # Compatible with non-latin characters, does not split words at apostrophes
-    if preserve_case:
+    # Combining marks (e.g. Arabic harakat) after a letter stay in the word
+    if not preserve_case:
+        phrase = phrase.lower()
+    if phrase.isascii():
         return re.findall(r"([^\W_]+['’]*[^\W_]*)", phrase)
-    return re.findall(r"([^\W_]+['’]*[^\W_]*)", phrase.lower())
+    return word_pattern(
+        r"([^\W_](?:[^\W_]|[{marks}])*['’]*(?:[^\W_]|[{marks}])*)"
+    ).findall(phrase)
 
 
 @_rename_args({"string1": "string_1", "string2": "string_2"}, "v7.0.0")
