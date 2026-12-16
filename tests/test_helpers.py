@@ -4,6 +4,7 @@ from symspellpy.helpers import (
     case_transfer_matching,
     case_transfer_similar,
     is_acronym,
+    parse_words,
     to_similarity,
 )
 
@@ -83,3 +84,23 @@ class TestHelpers:
     def test_case_transfer_similar(self, get_similar_texts: list[tuple[str, str, str]]):
         for cased_text, uncased_text, expected in get_similar_texts:
             assert expected == case_transfer_similar(cased_text, uncased_text)
+
+    @pytest.mark.parametrize(
+        "phrase, preserve_case, expected",
+        [
+            # Arabic harakat and shadda are combining marks, not word separators
+            (
+                "ذَهَبَ مُحَمَّدٌ إِلَى الْمَدْرَسَةِ",
+                False,
+                ["ذَهَبَ", "مُحَمَّدٌ", "إِلَى", "الْمَدْرَسَةِ"],
+            ),
+            ("هذا مهم جداً.", False, ["هذا", "مهم", "جداً"]),
+            # Devanagari vowel signs and virama
+            ("हिन्दी भाषा", False, ["हिन्दी", "भाषा"]),
+            # decomposed accents
+            ("Cafe\u0301 au lait", True, ["Cafe\u0301", "au", "lait"]),
+            ("cafe\u0301's menu", False, ["cafe\u0301's", "menu"]),
+        ],
+    )
+    def test_parse_words_keeps_combining_marks(self, phrase, preserve_case, expected):
+        assert expected == parse_words(phrase, preserve_case=preserve_case)

@@ -1154,7 +1154,14 @@ class SymSpell(PickleMixin):
         # excluding "_". Compatible with non-latin characters, does not split
         # words at apostrophes. Uses capturing groups to combine a negated set
         # with a character set.
-        matches: list[str] = WORD_PATTERN.findall(text.lower())
+        text = text.lower()
+        if text.isascii():
+            matches: list[str] = WORD_PATTERN.findall(text)
+        else:
+            # combining marks (e.g. Arabic harakat) after a letter stay in the word
+            matches = helpers.word_pattern(
+                r"(([^\W_]|['’])(?:[^\W_]|['’]|[{marks}])*)"
+            ).findall(text)
         # The above regex returns ("ghi'jkl", "l") for "ghi'jkl", so we extract
         # the first element
         matches = [match[0] for match in matches]

@@ -48,6 +48,17 @@ class TestSymSpellPyLookupCompound:
         assert typo == results[0].term
 
     @pytest.mark.parametrize(
+        "symspell_default_entry", [[("محمد", 100), ("ذهب", 80)]], indirect=True
+    )
+    def test_lookup_compound_combining_marks(self, symspell_default_entry: SymSpell):
+        # the letters between the harakat used to become separate words, which
+        # were then merged into duplicated corrections ("محمد محمد ذهب ذهب")
+        phrase = "مُحَمَّد ذَهَبَ"
+        results = symspell_default_entry.lookup_compound(phrase, 2)
+        assert 1 == len(results)
+        assert phrase == results[0].term
+
+    @pytest.mark.parametrize(
         "symspell_default_load, get_fortests_data",
         [
             ("bigram", "lookup_compound_replaced_words_data.json"),

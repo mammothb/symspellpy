@@ -311,6 +311,22 @@ class TestSymSpellPy:
                 num_lines += 1
         assert num_lines == symspell_default.word_count
 
+    def test_create_dictionary_keeps_combining_marks(
+        self, symspell_default: SymSpell
+    ):
+        # vowelled Arabic: harakat and shadda must not split the words
+        corpus = StringIO("ذَهَبَ مُحَمَّدٌ إِلَى الْمَدْرَسَةِ.\nقَرَأَ مُحَمَّدٌ الْكِتَابَ.\n")
+        symspell_default.create_dictionary(corpus)
+
+        assert {
+            "ذَهَبَ": 1,
+            "مُحَمَّدٌ": 2,
+            "إِلَى": 1,
+            "الْمَدْرَسَةِ": 1,
+            "قَرَأَ": 1,
+            "الْكِتَابَ": 1,
+        } == symspell_default.words
+
     @pytest.mark.parametrize(
         "symspell_default_entry",
         [[("stea", 1), ("steama", 2), ("steem", 3)]],
