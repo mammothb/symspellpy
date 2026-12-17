@@ -14,7 +14,7 @@ Basic usage
 
   # Set max_dictionary_edit_distance to avoid spelling correction
   sym_spell = SymSpell(max_dictionary_edit_distance=0, prefix_length=7)
-  dictionary_path = importlib.resources("symspellpy") / "frequency_dictionary_en_82_765.txt"
+  dictionary_path = importlib.resources.files("symspellpy") / "frequency_dictionary_en_82_765.txt"
   # term_index is the column of the term and count_index is the
   # column of the term frequency
   sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)
