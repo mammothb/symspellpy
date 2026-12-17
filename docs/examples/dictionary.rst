@@ -26,7 +26,7 @@ We can use :meth:`~symspellpy.symspellpy.SymSpell.load_dictionary`:
   from symspellpy import SymSpell
 
   sym_spell = SymSpell()
-  dictionary_path = importlib.resources("symspellpy") / "frequency_dictionary_en_82_765.txt"
+  dictionary_path = importlib.resources.files("symspellpy") / "frequency_dictionary_en_82_765.txt"
   sym_spell.load_dictionary(dictionary_path, 0, 1)
 
   # Print out first 5 elements to demonstrate that dictionary is

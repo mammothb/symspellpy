@@ -13,7 +13,7 @@ Basic usage
   from symspellpy import SymSpell, Verbosity
 
   sym_spell = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
-  dictionary_path = importlib.resources("symspellpy") / "frequency_dictionary_en_82_765.txt"
+  dictionary_path = importlib.resources.files("symspellpy") / "frequency_dictionary_en_82_765.txt"
   # term_index is the column of the term and count_index is the
   # column of the term frequency
   sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)
@@ -42,7 +42,7 @@ Return original word if no correction within edit distance is found
   from symspellpy import SymSpell, Verbosity
 
   sym_spell = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
-  dictionary_path = importlib.resources("symspellpy") / "frequency_dictionary_en_82_765.txt"
+  dictionary_path = importlib.resources.files("symspellpy") / "frequency_dictionary_en_82_765.txt"
   # term_index is the column of the term and count_index is the
   # column of the term frequency
   sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)
@@ -76,7 +76,7 @@ Avoid correcting phrases matching regex
   from symspellpy import SymSpell, Verbosity
 
   sym_spell = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
-  dictionary_path = importlib.resources("symspellpy") / "frequency_dictionary_en_82_765.txt"
+  dictionary_path = importlib.resources.files("symspellpy") / "frequency_dictionary_en_82_765.txt"
   # column of the term frequency
   sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)
 
@@ -109,7 +109,7 @@ Keep original casing
   from symspellpy import SymSpell, Verbosity
 
   sym_spell = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
-  dictionary_path = importlib.resources("symspellpy") / "frequency_dictionary_en_82_765.txt"
+  dictionary_path = importlib.resources.files("symspellpy") / "frequency_dictionary_en_82_765.txt"
   # term_index is the column of the term and count_index is the
   # column of the term frequency
   sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)

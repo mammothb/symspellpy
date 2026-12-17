@@ -13,8 +13,8 @@ Basic usage
   from symspellpy import SymSpell
 
   sym_spell = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
-  dictionary_path = importlib.resources("symspellpy") / "frequency_dictionary_en_82_765.txt"
-  bigram_path = importlib.resources("symspellpy") / "frequency_bigramdictionary_en_243_342.txt"
+  dictionary_path = importlib.resources.files("symspellpy") / "frequency_dictionary_en_82_765.txt"
+  bigram_path = importlib.resources.files("symspellpy") / "frequency_bigramdictionary_en_243_342.txt"
   # term_index is the column of the term and count_index is the
   # column of the term frequency
   sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)
@@ -47,8 +47,8 @@ Keep original casing
   from symspellpy import SymSpell
 
   sym_spell = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
-  dictionary_path = importlib.resources("symspellpy") / "frequency_dictionary_en_82_765.txt"
-  bigram_path = importlib.resources("symspellpy") / "frequency_bigramdictionary_en_243_342.txt"
+  dictionary_path = importlib.resources.files("symspellpy") / "frequency_dictionary_en_82_765.txt"
+  bigram_path = importlib.resources.files("symspellpy") / "frequency_bigramdictionary_en_243_342.txt"
   # term_index is the column of the term and count_index is the
   # column of the term frequency
   sym_spell.load_dictionary(dictionary_path, term_index=0, count_index=1)
