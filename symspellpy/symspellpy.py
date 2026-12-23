@@ -945,17 +945,21 @@ class SymSpell(PickleMixin):
                 part = part.replace(" ", "")
                 top_ed -= len(part)
 
-                # v6.7: Lookup against the lowercase term
+                # Match before lowercasing so that ignored tokens keep their case.
+                ignored = (
+                    ignore_token is not None
+                    and re.match(ignore_token, part) is not None
+                )
                 results = self.lookup(
-                    part.lower(),
+                    part if ignored else part.lower(),
                     Verbosity.TOP,
                     max_edit_distance,
-                    ignore_token=ignore_token,
+                    ignore_token=ignore_token if ignored else None,
                 )
                 if results:
                     top_result = results[0].term
                     # v6.7: retain/preserve upper case
-                    if len(part) > 0 and part[0].isupper():
+                    if not ignored and part and part[0].isupper():
                         top_result = top_result.capitalize()
 
                     top_ed += results[0].distance
