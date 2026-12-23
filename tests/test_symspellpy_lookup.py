@@ -60,6 +60,18 @@ class TestSymSpellPyLookup:
         assert "pipe" == result[1].term
         assert 5 == result[1].count
 
+    @pytest.mark.parametrize(
+        "phrase, entry, distance", [("ax", "a", 1), ("xy", "a", 2), ("xa", "a", 1)]
+    )
+    def test_lookup_all_should_return_each_word_once(
+        self, phrase: str, entry: str, distance: int
+    ):
+        sym_spell = SymSpell(2)
+        sym_spell.create_dictionary_entry(entry, 5)
+
+        result = sym_spell.lookup(phrase, Verbosity.ALL, 2)
+        assert [(entry, distance)] == [(item.term, item.distance) for item in result]
+
     def test_add_additional_counts_should_not_overflow(
         self,
         symspell_default: SymSpell,
