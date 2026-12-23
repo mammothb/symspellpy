@@ -520,6 +520,7 @@ class SymSpell(PickleMixin):
                             or suggestion in considered_suggestions
                         ):
                             continue
+                        considered_suggestions.add(suggestion)
                     elif suggestion_len == 1:
                         # This should always be phrase_len - 1? Since
                         # suggestions are generated from deletes of the input
@@ -529,8 +530,6 @@ class SymSpell(PickleMixin):
                             if phrase.index(suggestion[0]) < 0
                             else phrase_len - 1
                         )
-                        # `suggestion` only gets added to
-                        # `considered_suggestions` when `suggestion_len>1`.
                         # Given the max_dictionary_edit_distance and
                         # prefix_length restrictions, `distance`` should never
                         # be >max_edit_distance_2
@@ -539,6 +538,7 @@ class SymSpell(PickleMixin):
                             or suggestion in considered_suggestions
                         ):  # pragma: no cover
                             continue
+                        considered_suggestions.add(suggestion)
                     # number of edits in prefix ==maxeditdistance AND no
                     # identical suffix, then editdistance>max_edit_distance and
                     # no need for Levenshtein calculation
