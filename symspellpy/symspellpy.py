@@ -690,18 +690,20 @@ class SymSpell(PickleMixin):
 
         # translate every item to its best suggestion, otherwise it remains
         # unchanged
-        is_last_combi = False
+        can_combine = False
         for i, _ in enumerate(terms_1):
             if ignore_non_words:
                 if helpers.try_parse_int64(terms_1[i]) is not None:
                     suggestion_parts.append(SuggestItem(terms_1[i], 0, self.N))
+                    can_combine = False
                     continue
                 if helpers.is_acronym(terms_2[i], ignore_term_with_digits):
                     suggestion_parts.append(SuggestItem(terms_2[i], 0, self.N))
+                    can_combine = False
                     continue
             suggestions = self.lookup(terms_1[i], Verbosity.TOP, max_edit_distance)
             # combi check, always before split
-            if i > 0 and not is_last_combi:
+            if can_combine:
                 suggestions_combi = self.lookup(
                     terms_1[i - 1] + terms_1[i],
                     Verbosity.TOP,
@@ -733,9 +735,9 @@ class SymSpell(PickleMixin):
                         suggestions_combi[0].distance += 1
                         suggestion_parts[-1] = suggestions_combi[0]
                         self._replaced_words[terms_1[i - 1]] = suggestions_combi[0]
-                        is_last_combi = True
+                        can_combine = False
                         continue
-            is_last_combi = False
+            can_combine = True
 
             # alway split terms without suggestion / never split terms with
             # suggestion ed=0 / never split single char terms
