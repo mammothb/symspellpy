@@ -90,6 +90,23 @@ class TestSymSpellPyLookupCompound:
             assert entry[dictionary]["term"] == results[0].term
 
     @pytest.mark.parametrize(
+        "phrase, combined, expected",
+        [
+            ("AI rcraft", "aircraft", "AI craft"),
+            ("100 mb", "100mb", "100 mb"),
+        ],
+    )
+    def test_lookup_compound_keeps_ignored_terms_separate(
+        self, symspell_default: SymSpell, phrase: str, combined: str, expected: str
+    ):
+        symspell_default.create_dictionary_entry(combined, 100)
+        symspell_default.create_dictionary_entry("craft", 10)
+
+        results = symspell_default.lookup_compound(phrase, 2, ignore_non_words=True)
+        assert expected == results[0].term
+        assert combined == symspell_default.lookup_compound(phrase, 2)[0].term
+
+    @pytest.mark.parametrize(
         "symspell_default_load", ["bigram", "unigram"], indirect=True
     )
     def test_lookup_compound_ignore_non_words_ignore_digits(
