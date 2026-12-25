@@ -126,6 +126,40 @@ class TestSymSpellPy:
             result = symspell_default.lookup(word, Verbosity.TOP)
             assert expected_count == result[0].count
 
+    @pytest.mark.parametrize(
+        "text, term_index, count_index, separator",
+        [
+            (
+                "11 source first term\n12 source incomplete\n21 source second term\n",
+                2,
+                0,
+                None,
+            ),
+            (
+                "src\tfirst term\t11\nsource\tincomplete\nsrc\tsecond term\t21\n",
+                1,
+                2,
+                "\t",
+            ),
+        ],
+    )
+    def test_load_bigram_dictionary_skips_missing_columns(
+        self,
+        tmp_path: Path,
+        text: str,
+        term_index: int,
+        count_index: int,
+        separator: str | None,
+    ):
+        dictionary = tmp_path / "bigram.txt"
+        dictionary.write_text(text, encoding="utf-8")
+
+        spell = SymSpell()
+        assert spell.load_bigram_dictionary(
+            dictionary, term_index, count_index, separator, encoding="utf-8"
+        )
+        assert spell.bigrams == {"first term": 11, "second term": 21}
+
     def test_load_bigram_dictionary_invalid_path(self, symspell_default: SymSpell):
         with TestCase.assertLogs(
             "symspellpy.symspellpy.logger",  # pyright: ignore[reportArgumentType]
@@ -189,6 +223,19 @@ class TestSymSpellPy:
         assert 10956800 == symspell_default.bigrams["abcs of"]
         assert 10721728 == symspell_default.bigrams["aaron and"]
         assert 12997637966 == symspell_default.bigrams["and"]
+
+    @pytest.mark.parametrize("term_index", [0, -3])
+    def test_load_dictionary_skips_missing_columns(self, term_index: int):
+        dictionary = StringIO(
+            "first\tsource\t11\nincomplete\t12\nsecond\tsource\t21\n"
+        )
+
+        spell = SymSpell()
+        count_index = 2 if term_index == 0 else -1
+        assert spell.load_dictionary(
+            dictionary, term_index, count_index, separator="\t"
+        )
+        assert spell.words == {"first": 11, "second": 21}
 
     def test_load_dictionary_invalid_path(self, symspell_default: SymSpell):
         with TestCase.assertLogs(
