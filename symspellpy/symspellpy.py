@@ -405,8 +405,9 @@ class SymSpell(PickleMixin):
                 suggestions.append(SuggestItem(phrase, max_edit_distance + 1, 0))
             return suggestions
 
-        # early exit - word is too big to possibly match any words
-        if phrase_len - max_edit_distance > self._max_length:
+        # A phrase too long to match dictionary words may still be ignored.
+        phrase_too_long = phrase_len - max_edit_distance > self._max_length
+        if phrase_too_long and (ignore_token is None or max_edit_distance < 0):
             return early_exit()
 
         # quick look for exact match
@@ -428,8 +429,9 @@ class SymSpell(PickleMixin):
                 return early_exit()
 
         # early termination, if we only want to check if word in dictionary or
-        # get its frequency e.g. for word segmentation
-        if max_edit_distance == 0:
+        # get its frequency e.g. for word segmentation, or the phrase is too
+        # long to match dictionary words
+        if max_edit_distance == 0 or phrase_too_long:
             return early_exit()
 
         considered_deletes: set[str] = set()
