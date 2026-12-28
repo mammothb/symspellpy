@@ -1097,15 +1097,19 @@ class SymSpell(PickleMixin):
             parts = line.rstrip().split(separator)
             if len(parts) < min_parts:
                 continue
-            count = helpers.try_parse_int64(parts[count_index])
+            try:
+                raw_count = parts[count_index]
+                key = (
+                    f"{parts[term_index]} {parts[term_index + 1]}"
+                    if separator is None
+                    else parts[term_index]
+                )
+            except IndexError:
+                continue
+            count = helpers.try_parse_int64(raw_count)
             if count is None:
                 warnings.warn("Failed to parse frequency count as a 64 bit integer.")
                 continue
-            key = (
-                f"{parts[term_index]} {parts[term_index + 1]}"
-                if separator is None
-                else parts[term_index]
-            )
             self._bigrams[key] = count
             if count < self.bigram_count_min:
                 self.bigram_count_min = count
@@ -1136,11 +1140,15 @@ class SymSpell(PickleMixin):
             parts = line.rstrip().split(separator)
             if len(parts) < 2:
                 continue
-            count = helpers.try_parse_int64(parts[count_index])
+            try:
+                raw_count = parts[count_index]
+                key = parts[term_index]
+            except IndexError:
+                continue
+            count = helpers.try_parse_int64(raw_count)
             if count is None:
                 warnings.warn("Failed to parse frequency count as a 64 bit integer.")
                 continue
-            key = parts[term_index]
             self.create_dictionary_entry(key, count)
         return True
 
