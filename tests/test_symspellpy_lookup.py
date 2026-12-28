@@ -146,6 +146,32 @@ class TestSymSpellPyLookup:
         assert 1 == len(result)
         assert "24th" == result[0].term
 
+    @pytest.mark.parametrize("verbosity", list(Verbosity))
+    @pytest.mark.parametrize("max_edit_distance", [None, 0, 2])
+    @pytest.mark.parametrize(
+        "symspell_default_entry, include_unknown",
+        [([], False), ([("cat", 10)], True)],
+        indirect=["symspell_default_entry"],
+    )
+    def test_ignore_token_is_not_limited_by_dictionary_word_length(
+        self,
+        symspell_default_entry: SymSpell,
+        verbosity: Verbosity,
+        max_edit_distance: int | None,
+        include_unknown: bool,
+    ):
+        phrase = "SPECIAL_TOKEN_1"
+        result = symspell_default_entry.lookup(
+            phrase,
+            verbosity,
+            max_edit_distance,
+            include_unknown=include_unknown,
+            ignore_token=re.compile(r"^SPECIAL_TOKEN_\d+$"),
+        )
+        assert [(phrase, 0, 1)] == [
+            (item.term, item.distance, item.count) for item in result
+        ]
+
     def test_should_replicate_noisy_results(
         self,
         dictionary_path: Path,
