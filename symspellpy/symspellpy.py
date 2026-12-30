@@ -968,7 +968,10 @@ class SymSpell(PickleMixin):
                     # about 10^-10, the product of many such small numbers could
                     # exceed (underflow) the floating number range and become
                     # zero. log(ab)=log(a)+log(b)
-                    top_log_prob = math.log10(float(results[0].count) / float(self.N))
+                    # count_threshold=0 admits words with no observations.
+                    # Give them a count of one for scoring only.
+                    count = max(1, results[0].count)
+                    top_log_prob = math.log10(float(count) / float(self.N))
                 else:
                     top_result = part
                     # default, if word not found. otherwise long input text
