@@ -1,3 +1,4 @@
+import math
 import re
 from collections.abc import Sequence
 from pathlib import Path
@@ -18,6 +19,20 @@ def symspell_edit_distance_load(
 
 
 class TestSymSpellPyWordSegmentation:
+    def test_word_segmentation_with_zero_count(self):
+        sym_spell = SymSpell(max_dictionary_edit_distance=0, count_threshold=0)
+        sym_spell.create_dictionary_entry("nova", 0)
+        sym_spell.create_dictionary_entry("star", 12)
+
+        result = sym_spell.word_segmentation("novastar")
+
+        assert result.corrected_string == "nova star"
+        assert result.distance_sum == 1
+        assert result.log_prob_sum == pytest.approx(
+            math.log10(1 / sym_spell.N) + math.log10(12 / sym_spell.N)
+        )
+        assert sym_spell.words["nova"] == 0
+
     @pytest.mark.parametrize("symspell_default_load", ["unigram"], indirect=True)
     def test_word_segmentation_ignore_token(
         self, symspell_default_load: tuple[SymSpell, str]
